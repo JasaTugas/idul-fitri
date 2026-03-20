@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Idul Fitri Interaktif</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+color:white;
+text-align:center;
+overflow-x:hidden;
+}
+
+canvas{position:fixed;top:0;left:0;z-index:-1;}
+
+.moon{
+position:fixed;top:20px;right:20px;
+width:80px;height:80px;
+background:gold;border-radius:50%;
+box-shadow:0 0 40px gold;
+}
+
+.container{padding:50px 20px;}
+.card{
+max-width:600px;margin:auto;padding:30px;
+border-radius:20px;
+background: rgba(255,255,255,0.08);
+backdrop-filter: blur(15px);
+box-shadow:0 10px 40px rgba(0,0,0,0.5);
+}
+
+h1{color:gold;}
+.btn{
+padding:10px 20px;
+border:none;border-radius:20px;
+background:gold;cursor:pointer;
+}
+
+/* AMPOP */
+.envelope{margin-top:50px;perspective:1200px;cursor:pointer;}
+.env{position:relative;width:260px;height:170px;margin:auto;}
+
+.env-back{
+position:absolute;width:100%;height:100%;
+background:#f5f5f5;
+border-radius:0 0 12px 12px;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+}
+
+.env-front{
+position:absolute;width:100%;height:100%;
+background:white;
+clip-path: polygon(0 100%,100% 100%,100% 50%,50% 70%,0 50%);
+z-index:1;
+}
+
+.env-lid{
+position:absolute;width:100%;height:100%;
+background:linear-gradient(145deg,#ffd700,#d4af37);
+clip-path: polygon(0 0,100% 0,50% 65%);
+transform-origin:top;
+transition:1s;
+z-index:3;
+}
+
+/* SURAT */
+.letter{
+position:absolute;
+bottom:-170%;
+left:50%;
+transform:translateX(-50%) scale(0.8);
+
+width:90%;
+padding:20px;
+border-radius:15px;
+
+background: rgba(255,255,255,0.15);
+backdrop-filter: blur(10px);
+
+border:1px solid rgba(255,215,0,0.5);
+
+color:#000;
+text-align:center;
+
+box-shadow:
+0 10px 30px rgba(0,0,0,0.5),
+0 0 20px rgba(255,215,0,0.2);
+
+opacity:0;
+transition:all 0.8s ease;
+
+z-index:4;
+}
+
+.letter p span{
+display:block;
+opacity:0;
+transform:translateY(10px);
+animation:fadeUp 0.5s forwards;
+}
+
+.letter p span:nth-child(1){animation-delay:0.4s;}
+.letter p span:nth-child(2){animation-delay:0.7s;}
+.letter p span:nth-child(3){animation-delay:1s;}
+
+@keyframes fadeUp{
+to{opacity:1;transform:translateY(0);}
+}
+
+.open .env-lid{transform:rotateX(180deg);}
+.open .letter{
+bottom:30px;
+opacity:1;
+transform:translateX(-50%) scale(1);
+}
+
+/* KETUPAT */
+.game{margin-top:30px;}
+
+.ketupat{
+position:relative;
+width:100px;height:120px;
+margin:25px;
+display:inline-block;
+cursor:pointer;
+transition:0.3s;
+}
+
+.leaf{
+position:absolute;
+top:-30px;
+left:50%;
+width:8px;height:40px;
+background:linear-gradient(#2ecc71,#145a32);
+transform:translateX(-50%);
+border-radius:4px;
+}
+
+.wrap{
+width:100%;height:100%;
+clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+position:absolute;
+
+background:
+linear-gradient(45deg, rgba(0,0,0,0.2), transparent),
+repeating-linear-gradient(45deg,#2ecc71 0,#2ecc71 10px,#27ae60 10px,#27ae60 20px),
+repeating-linear-gradient(-45deg,rgba(255,255,255,0.2) 0,rgba(255,255,255,0.2) 10px,transparent 10px,transparent 20px);
+
+box-shadow:
+inset 0 8px 15px rgba(255,255,255,0.3),
+inset 0 -10px 20px rgba(0,0,0,0.4),
+0 10px 30px rgba(0,0,0,0.5);
+}
+
+.ketupat span{
+position:absolute;
+top:50%;left:50%;
+transform:translate(-50%,-50%);
+color:white;font-weight:bold;
+}
+
+.ketupat:hover{transform:scale(1.1);}
+
+.result{margin-top:15px;color:gold;font-size:18px;}
+
+/* CONFETTI */
+.confetti{
+position:fixed;
+width:6px;height:6px;
+background:gold;
+top:0;
+animation:fall 3s linear;
+}
+@keyframes fall{
+to{transform:translateY(100vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+<div class="moon"></div>
+
+<div class="container">
+<div class="card">
+
+<h1>🌙 Selamat Idul Fitri</h1>
+
+<button class="btn" onclick="toggleMusic()">🎵 Musik</button>
+
+<!-- AMPOP -->
+<div class="envelope" onclick="bukaAmplop()">
+<div class="env" id="env">
+<div class="env-back"></div>
+<div class="env-front"></div>
+<div class="env-lid"></div>
+
+<div class="letter">
+<p>
+<span>Taqabbalallahu minna wa minkum</span>
+<span>Mohon maaf lahir dan batin 🙏</span>
+<span>Semoga bahagia selalu ✨</span>
+</p>
+</div>
+
+</div>
+</div>
+
+<!-- GAME -->
+<section>
+<div class="game">
+<h3>🎮 Pilih THR Ketupat</h3>
+
+<div class="ketupat" onclick="pilih(this)">
+<div class="leaf"></div>
+<div class="wrap"></div>
+<span>klik</span>
+</div>
+
+<div class="result" id="hasil"></div>
+</div>
+
+</div>
+</div>
+</section>
+<!-- AUDIO -->
+<audio id="music" loop>
+  <source src="TAKBIRAN IDUL FITRI 1444 H (Full Bedug Nonstop).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+// MUSIC AUTO PLAY
+let music = document.getElementById("music");
+document.body.addEventListener("click", function(){
+    music.volume = 0.5;
+    music.play();
+}, { once: true });
+
+// TOGGLE MUSIC BUTTON
+function toggleMusic(){
+    music.paused ? music.play() : music.pause();
+}
+
+// FADE AUDIO
+function fadeVolume(audio, target){
+    let interval = setInterval(()=>{
+        if(Math.abs(audio.volume - target) < 0.02){
+            audio.volume = target;
+            clearInterval(interval);
+        } else {
+            audio.volume += (audio.volume < target ? 0.02 : -0.02);
+        }
+    }, 50);
+}
+
+// AMPOP CINEMATIC
+function bukaAmplop(){
+
+let env = document.getElementById("env");
+let paper = document.getElementById("paperSound");
+
+env.classList.toggle("open");
+
+// SOUND
+paper.currentTime = 0;
+paper.play();
+
+// FADE MUSIC
+if(env.classList.contains("open")){
+    fadeVolume(music, 0.15);
+}else{
+    fadeVolume(music, 0.5);
+}
+
+// RESET ANIMASI TEXT
+let spans=document.querySelectorAll(".letter span");
+spans.forEach(span=>{
+    span.style.animation="none";
+    span.offsetHeight;
+    span.style.animation="";
+});
+}
+
+// GAME
+function pilih(el){
+
+el.style.transform="scale(0.9)";
+setTimeout(()=>el.style.transform="scale(1.1)",150);
+
+let hadiah=["Rp2.000","Rp5.000","Rp10.000","Zonk 😅"];
+let hasil=hadiah[Math.floor(Math.random()*hadiah.length)];
+
+text = "🎮 Game THR Idul Fitri\n\n" +
+              "Saya membuka ketupat 🎁\n" +
+              "Hasil: " + hasil + " 🎉\n\n" +
+              "Selamat Idul Fitri 🙏";
+
+// tampil di halaman
+document.getElementById("hasil").innerText =
+"Isi ketupat → " + hasil + " 🎉";
+
+// encode biar aman
+let nomor = "62895359790341"; // ganti nomor kamu
+let url = "https://wa.me/?text=" + encodeURIComponent(text);
+
+// buka WhatsApp
+window.open(url, "_blank");
+
+
+// confetti
+for(let i=0;i<30;i++){
+let c=document.createElement("div");
+c.className="confetti";
+c.style.left=Math.random()*100+"%";
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),3000);
+}
+
+}
+
+// BINTANG
+let canvas=document.getElementById("bg");
+let ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let stars=[];
+for(let i=0;i<120;i++){
+stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2});
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="white";
+
+stars.forEach(s=>{
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fill();
+s.y+=0.2;
+if(s.y>canvas.height)s.y=0;
+});
+
+requestAnimationFrame(draw);
+}
+draw();
+
+</script>
+
+</body>
+</html>
